@@ -762,7 +762,6 @@ async function pdf(btn) {
       doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
       doc.text(`${L.length} ${L.length === 1 ? "produto" : "produtos"} em estoque · atualizado em ${dLong(today())}`, m, 17.8);
     };
-    head();
     let col = 0, row = 0, n = 0;
     for (const p of L) {
       n++; btn.textContent = `Montando PDF… ${n}/${L.length}`;
@@ -785,11 +784,11 @@ async function pdf(btn) {
       if (col + 1 < perRow) col++;
       else {
         col = 0; row++;
-        if (row === rowsPage && n < L.length) { doc.addPage(); head(); row = 0; }
+        if (row === rowsPage && n < L.length) { doc.addPage(); row = 0; }
       }
     }
     const total = doc.internal.getNumberOfPages();
-    for (let k = 1; k <= total; k++) { doc.setPage(k); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120); doc.text(`Página ${k} de ${total}`, W - m, FOOT, { align: "right" }); }
+    for (let k = 1; k <= total; k++) { doc.setPage(k); head(); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120); doc.text(`Página ${k} de ${total}`, W - m, FOOT, { align: "right" }); }
     const ok = await salvar(`Catálogo Materiais Elétricos (${dLong(today())}).pdf`, doc.output("blob"));
     if (ok) toast("Catálogo baixado");
   } catch (e) { toast("Não deu para montar o PDF. Verifique a internet e tente de novo.", 1); }
