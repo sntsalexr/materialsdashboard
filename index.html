@@ -171,6 +171,7 @@ select option{background:#23272d;color:#fff}
 .ei.wa{background:#103b28;color:#25d366}.btn.wa{background:#25d366;border-color:#25d366;color:#0b2e1b}.btn.wa:hover{background:#3ee07a;border-color:#3ee07a}.btn.wa svg{width:18px;height:18px}.btn.off{opacity:.4;pointer-events:none}
 .pdrop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:18px 16px;margin:20px 0 12px;cursor:pointer}.pdrop b{font-size:14.5px}.pdi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--blue-bright)}.pprev:empty{display:none}.pf{margin:0;position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1;background:var(--card2)}.pf img{width:100%;height:100%;object-fit:cover;display:block}.pf button{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(20,22,26,.82);color:#fff;padding:0}.pf svg{width:17px;height:17px}.pf button .txt{font-size:12px;font-weight:600;line-height:1}
 .mpick{flex:none;width:auto;max-width:100%}.mpick input{width:auto;min-width:210px;max-width:100%;padding:10px 18px;font-size:15px;white-space:nowrap}
+.gal .ga button:has(.txt){width:auto;height:30px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600}
 .pf button:has(.txt){width:auto;height:28px;padding:0 10px;border-radius:99px}
 .note{background:var(--tint);border:1px solid #2b4570;border-radius:22px;padding:12px 16px;color:var(--soft);font-size:13.5px}
 .note b{color:var(--paper)}
@@ -483,6 +484,7 @@ function verP(id) {
   openP = id;
   const o = sheet(p.nome, prodHtml(p));
   o.querySelector(".mb").dataset.k = "p";
+  o.querySelector('header [data-a="close"]')?.remove();
 }
 function refreshSheet() {
   if (!openP || !$("ov")) return;
@@ -495,11 +497,11 @@ function prodHtml(p) {
   return `<div class="acts" style="margin-top:12px">${fotoPill(p)}${p.cond ? `<span class="pr">${esc(p.cond)}</span>` : ""}${p.marca ? `<span class="pr">${esc(p.marca)}</span>` : ""}${p.reserva ? `<span class="pr cf">Reservado: ${esc(p.reserva)}</span>` : ""}${p.cat ? `<span class="pr">${esc(p.cat)}</span>` : ""}${p.cor ? `<span class="pr">${corDot(p.cor)}${esc(p.cor)}</span>` : ""}</div>
 <div class="kv"><div><span>Em estoque</span><b class="${p.qtd > 0 ? "" : "bad"}">${p.qtd > 0 ? p.qtd + " un." : "Esgotado"}</b></div><div><span>Valor unitário</span><b>${priceTxt(p)}</b></div><div><span>Vendidas</span><b>${V.filter((v) => v.pid === p.id).reduce((s, v) => s + (v.qtd || 0), 0)} un.</b></div></div>
 ${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ""}
-<a class="btn wa w" style="margin-top:14px" href="#" target="_blank" rel="noopener" data-a="wa" data-zap="p">${WA} Enviar no WhatsApp</a>
+<a class="btn wa w" style="margin-top:14px" href="#" target="_blank" rel="noopener" data-a="wa" data-zap="p">Enviar no WhatsApp</a>
 <h2 style="margin:18px 0 0">Fotos (${fotos.length})</h2>
-${fotos.length ? `<div class="gal">${fotos.map((f, i) => `<figure><img src="${esc(blobUrl(f.id))}" alt="Foto ${i + 1} de ${esc(p.nome)}" data-a="zoom" loading="lazy"><div class="ga"><button type="button" data-a="baixa" data-i="${i}" aria-label="Baixar foto" title="Baixar foto">${ic("dl")}</button>${canW ? `<button type="button" data-a="delfoto" data-i="${i}" aria-label="Apagar foto" title="Apagar foto">${ic("trash")}</button>` : ""}</div></figure>`).join("")}</div>` : `<p class="mut" style="margin:6px 0 0">Nenhuma foto enviada ainda.</p>`}
+${fotos.length ? `<div class="gal">${fotos.map((f, i) => `<figure><img src="${esc(blobUrl(f.id))}" alt="Foto ${i + 1} de ${esc(p.nome)}" data-a="zoom" loading="lazy"><div class="ga"><button type="button" data-a="baixa" data-i="${i}" aria-label="Baixar foto" title="Baixar foto"><span class="txt">Baixar</span></button>${canW ? `<button type="button" data-a="delfoto" data-i="${i}" aria-label="Apagar foto" title="Apagar foto"><span class="txt">Apagar</span></button>` : ""}</div></figure>`).join("")}</div>` : `<p class="mut" style="margin:6px 0 0">Nenhuma foto enviada ainda.</p>`}
 ${canW && assets ? `<label class="drop" style="margin-top:10px" id="drop">${ic("cam")}<b>Enviar fotos</b><span class="mut">Tire com o celular ou escolha da galeria. Pode mandar várias.</span><input type="file" id="fup" accept="image/*" multiple></label>` : canW ? `<p class="mut">Envio de fotos indisponível nesta tela.</p>` : ""}
-${canW ? `<div class="acts" style="margin-top:16px">${p.qtd > 0 ? `<button class="btn pri" data-a="vendep">${ic("cart")} Vender</button>` : ""}<button class="btn" data-a="reserva">${ic("lock")} ${p.reserva ? "Liberar reserva" : "Reservar"}</button><button class="btn" data-a="editp">${ic("edit")} Editar</button><button class="btn dg" data-a="delp">${ic("trash")} Excluir</button></div>` : ""}`;
+${canW ? `<div class="acts" style="margin-top:16px">${p.qtd > 0 ? `<button class="btn pri" data-a="vendep">Vender</button>` : ""}<button class="btn" data-a="reserva">${p.reserva ? "Liberar reserva" : "Reservar"}</button><button class="btn" data-a="editp">Editar</button><button class="btn dg" data-a="delp">Excluir</button></div>` : ""}`;
 }
 function formP(p) {
   openP = null;
