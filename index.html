@@ -389,8 +389,7 @@ ${!canW ? `<div class="gl"><p class="emp">Você só pode ver os dados. Peça par
     return `<div class="ph"><div><h1>Histórico de vendas</h1><p class="sub">${V.length} vendas no total · ${brl(V.reduce((s, v) => s + (v.total || 0), 0))}</p></div><div class="mpick"><input type="month" id="hm" value="${esc(mes)}" aria-label="Mês"></div></div>
 ${banner()}
 <div class="grid g4"><div class="gl kpi"><span>Total do mês</span><b>${brl(tot)}</b></div><div class="gl kpi"><span>Vendas</span><b>${L.length}</b></div><div class="gl kpi"><span>Unidades vendidas</span><b>${un}</b></div><div class="gl kpi"><span>Por pagamento</span><span style="color:var(--soft)">${byPag.length ? byPag.map((x) => `${x[0]}: ${brl(x[1])}`).join("<br>") : "—"}</span></div></div>
-<div class="gl">${L.length ? body : `<p class="emp">Nenhuma venda neste mês.</p>`}</div>
-${V.length ? `<div class="acts"><button class="btn sm" data-a="csvv">${ic("file")} Baixar histórico (planilha)</button></div>` : ""}`;
+<div class="gl">${L.length ? body : `<p class="emp">Nenhuma venda neste mês.</p>`}</div>`;
   },
   exportar() {
     const est = P.filter((p) => p.qtd > 0);
@@ -711,11 +710,6 @@ function csvEstoque() {
   const rows = [["Produto", "Categoria", "Cor", "Unidades", ...(pr ? ["Valor unitário (R$)"] : []), "Descrição", "Tem foto", "Condição", "Reservado"], ...L.map((p) => [p.nome, p.cat, p.cor, p.qtd, ...(pr ? [p.comb ? "a combinar" : dec(p.valor)] : []), p.desc, temFoto(p) ? "Sim" : "Não", p.cond || "", p.reserva || ""])];
   salvar(`estoque-materiais-${today()}.csv`, "﻿" + rows.map((r) => r.map(csvCell).join(";")).join("\r\n"));
 }
-function csvVendas() {
-  const L = [...V].sort((a, b) => (a.data || "").localeCompare(b.data || ""));
-  const rows = [["Data", "Produto", "Cor", "Quantidade", "Valor unitário (R$)", "Total (R$)", "Vendedor", "Comprador", "Telefone", "CPF/CNPJ", "Pagamento", "Observação"], ...L.map((v) => [fd(v.data), v.nome, v.cor, v.qtd, dec(v.unit), dec(v.total), v.vendedor || "", v.comprador, fmtTel(v.tel || ""), fmtDoc(v.doc || ""), v.pag, v.obs])];
-  salvar(`historico-vendas-${today()}.csv`, "﻿" + rows.map((r) => r.map(csvCell).join(";")).join("\r\n"));
-}
 const PREP = new Set(["a", "à", "ao", "aos", "as", "às", "com", "da", "das", "de", "do", "dos", "e", "em", "entre", "na", "nas", "no", "nos", "o", "os", "ou", "para", "por", "sem", "sob", "sobre"]);
 function tcase(t) {
   return String(t || "").split(/(\s+)/).map((w, i) => {
@@ -829,7 +823,6 @@ document.addEventListener("click", (e) => {
   else if (k === "periodo") { S.per = S.per === "mes" ? "7" : "mes"; render(); }
   else if (k === "dia") { S.hm = a.dataset.d.slice(0, 7); go("historico"); }
   else if (k === "csv") csvEstoque();
-  else if (k === "csvv") csvVendas();
   else if (k === "pdf") pdf(a);
   else if (k === "reserva") reservaForm(prod(openP));
   else if (k === "recibo") reciboPdf(a.dataset.id, a);
