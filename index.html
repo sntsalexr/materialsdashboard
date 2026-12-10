@@ -501,7 +501,7 @@ ${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ""}
 <h2 style="margin:18px 0 0">Fotos (${fotos.length})</h2>
 ${fotos.length ? `<div class="gal">${fotos.map((f, i) => `<figure><img src="${esc(blobUrl(f.id))}" alt="Foto ${i + 1} de ${esc(p.nome)}" data-a="zoom" loading="lazy"><div class="ga"><button type="button" data-a="baixa" data-i="${i}" aria-label="Baixar foto" title="Baixar foto"><span class="txt">Baixar</span></button>${canW ? `<button type="button" data-a="delfoto" data-i="${i}" aria-label="Apagar foto" title="Apagar foto"><span class="txt">Apagar</span></button>` : ""}</div></figure>`).join("")}</div>` : `<p class="mut" style="margin:6px 0 0">Nenhuma foto enviada ainda.</p>`}
 ${canW && assets ? `<label class="drop" style="margin-top:10px" id="drop">${ic("cam")}<b>Enviar fotos</b><span class="mut">Tire com o celular ou escolha da galeria. Pode mandar várias.</span><input type="file" id="fup" accept="image/*" multiple></label>` : canW ? `<p class="mut">Envio de fotos indisponível nesta tela.</p>` : ""}
-${canW ? `<div class="acts" style="margin-top:16px">${p.qtd > 0 ? `<button class="btn pri" data-a="vendep">Vender</button>` : ""}<button class="btn" data-a="reserva">${p.reserva ? "Liberar reserva" : "Reservar"}</button><button class="btn" data-a="editp">Editar</button><button class="btn dg" data-a="delp">Excluir</button></div>` : ""}`;
+${canW ? `<div class="acts" style="margin-top:16px">${p.qtd > 0 ? `<button class="btn pri" data-a="vendep">Vender</button>` : ""}<button class="btn" data-a="reserva">${p.reserva ? "Liberar reserva" : "Reservar"}</button><button class="btn" data-a="editp">Editar</button><button class="btn dg" data-a="delp">${ic("trash")} Excluir</button></div>` : ""}`;
 }
 function formP(p) {
   openP = null;
