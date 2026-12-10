@@ -751,13 +751,13 @@ async function pdf(btn) {
   btn.disabled = true; btn.textContent = "Montando PDF…";
   try {
     const J = await loadJsPDF(), doc = new J({ unit: "mm", format: "a4" });
-    const W = 210, H = 297, m = 12, G = 6, CW = (W - m * 2 - G) / 2, CH = 38, PH = 24, top = 34;
-    const perRow = 2, rowsPage = Math.floor((H - top - 12) / CH);
+    const W = 210, H = 297, m = 12, G = 6, CW = (W - m * 2 - G) / 2, CH = 40, PH = 24, HEAD = 27, FOOT = H - 12;
+    const perRow = 2, rowsPage = Math.floor((FOOT - 4 - HEAD + 3) / CH), gridH = rowsPage * CH - 3, top = HEAD + (FOOT - 4 - HEAD - gridH) / 2;
     const head = () => {
-      doc.setFillColor(47, 116, 232); doc.rect(0, 0, W, 26, "F"); doc.setTextColor(255);
-      doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.text(tcase("Catálogo materiais elétricos"), m, 11);
+      doc.setFillColor(47, 116, 232); doc.rect(0, 0, W, HEAD, "F"); doc.setTextColor(255);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.text(tcase("Catálogo materiais elétricos"), m, 12.3);
       doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
-      doc.text(`${L.length} ${L.length === 1 ? "produto" : "produtos"} em estoque · atualizado em ${dLong(today())}`, m, 17.5);
+      doc.text(`${L.length} ${L.length === 1 ? "produto" : "produtos"} em estoque · atualizado em ${dLong(today())}`, m, 17.8);
     };
     head();
     let col = 0, row = 0, n = 0;
@@ -786,7 +786,7 @@ async function pdf(btn) {
       }
     }
     const total = doc.internal.getNumberOfPages();
-    for (let k = 1; k <= total; k++) { doc.setPage(k); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120); doc.text(`Página ${k} de ${total}`, W - m, H - 6, { align: "right" }); }
+    for (let k = 1; k <= total; k++) { doc.setPage(k); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120); doc.text(`Página ${k} de ${total}`, W - m, FOOT, { align: "right" }); }
     const ok = await salvar(`Catálogo Materiais Elétricos (${dLong(today())}).pdf`, doc.output("blob"));
     if (ok) toast("Catálogo baixado");
   } catch (e) { toast("Não deu para montar o PDF. Verifique a internet e tente de novo.", 1); }
