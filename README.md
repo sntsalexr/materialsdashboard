@@ -13,6 +13,6 @@ Observação: o painel usa o banco embutido do Claude. Para publicar fora dele, 
 
 1. No console do Firebase, ative **Authentication > Sign-in method > Anonymous**.
 2. Em **Firestore Database > Regras**, cole o conteúdo de `firestore.rules` e publique.
-3. Em **Storage > Regras**, cole o conteúdo de `storage.rules` e publique.
+3. As fotos ficam no próprio Firestore (coleção `fotos`), então o Storage não é necessário e não precisa de plano pago.
 
 Sem o passo 1, o painel não consegue entrar no banco e mostra o estado offline.

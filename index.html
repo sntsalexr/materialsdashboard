@@ -878,22 +878,33 @@ async function resolveNames() {
   };
   const FURL = (window.FURL = {});
   const pend = {};
-  const fotoRef = (id) => firebase.storage().ref("fotos/" + id + ".jpg");
   const again = () => window.dispatchEvent(new Event("fotos-ready"));
   firebase.initializeApp(firebaseConfig);
   const ready = firebase.auth().signInAnonymously().catch((e) => { console.error(e); throw e; });
   const db = firebase.firestore();
 
+  const toData = (blob) => new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(blob);
+    img.onload = () => {
+      const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("imagem inválida")); };
+    img.src = url;
+  });
   const assets = {
     async upload(blob) {
       const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-      const ref = fotoRef(id);
-      await ref.put(blob, { contentType: blob.type || "image/jpeg" });
-      FURL[id] = await ref.getDownloadURL();
+      const data = await toData(blob);
+      await db.collection("fotos").doc(id).set({ data, criado: Date.now() });
+      FURL[id] = data;
       again();
       return { id };
     },
-    async delete(id) { await fotoRef(id).delete(); delete FURL[id]; }
+    async delete(id) { await db.collection("fotos").doc(id).delete(); delete FURL[id]; }
   };
   const downloads = {
     async save({ filename, data }) {
@@ -910,7 +921,7 @@ async function resolveNames() {
     s.docs.forEach((d) => ((d.data() || {}).fotos || []).forEach((f) => {
       if (f && f.id && !FURL[f.id] && !pend[f.id]) {
         pend[f.id] = 1;
-        fotoRef(f.id).getDownloadURL().then((u) => { FURL[f.id] = u; again(); }).catch(() => {});
+        db.collection("fotos").doc(f.id).get().then((d) => { if (d.exists) { FURL[f.id] = d.data().data; again(); } }).catch(() => {});
       }
     }));
   }, () => {});
