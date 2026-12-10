@@ -270,7 +270,7 @@ const today = () => ymd(new Date());
 const pd = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
 const fd = (s) => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "";
-const blobUrl = (id) => "/_blob/" + encodeURIComponent(id);
+const blobUrl = (id) => (window.FURL && window.FURL[id]) || "";
 const slug = (s) => String(s || "produto").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 60) || "produto";
 
 const IC = {
@@ -835,6 +835,7 @@ document.addEventListener("submit", (e) => { if (e.target.id === "fv") registrar
 /* ---------- conexão com os dados ---------- */
 const h0 = location.hash.slice(1); S.v = VW[h0] ? h0 : "inicio";
 render();
+window.addEventListener("fotos-ready", () => { try { render(); } catch (e) {} });
 window.bootApp = async () => {
   const C = window.claude;
   if (!C || !C.use) { conn = "off"; canW = false; loadedP = loadedV = true; return render(); }
@@ -859,6 +860,64 @@ async function resolveNames() {
   try { const ps = await user.profiles(ids); for (const id of ids) names[id] = (ps && ps[id] && ps[id].name) || ""; } catch (e) {}
 }
 }
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script>
+/* Ligação com o Firebase (Firestore para dados, Storage para fotos). Entrada anônima para as regras. */
+(() => {
+  const firebaseConfig = {
+    apiKey: "AIzaSyCw7Q4JK9G82qxa2-fv45YFQcqMcNAPHyo",
+    authDomain: "materials-dashboard-51ac8.firebaseapp.com",
+    projectId: "materials-dashboard-51ac8",
+    storageBucket: "materials-dashboard-51ac8.firebasestorage.app",
+    messagingSenderId: "104614704583",
+    appId: "1:104614704583:web:d8d94dd1854b43f15655e2"
+  };
+  const FURL = (window.FURL = {});
+  const pend = {};
+  const fotoRef = (id) => firebase.storage().ref("fotos/" + id + ".jpg");
+  const again = () => window.dispatchEvent(new Event("fotos-ready"));
+  firebase.initializeApp(firebaseConfig);
+  const ready = firebase.auth().signInAnonymously().catch((e) => { console.error(e); throw e; });
+  const db = firebase.firestore();
+
+  const assets = {
+    async upload(blob) {
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      const ref = fotoRef(id);
+      await ref.put(blob, { contentType: blob.type || "image/jpeg" });
+      FURL[id] = await ref.getDownloadURL();
+      again();
+      return { id };
+    },
+    async delete(id) { await fotoRef(id).delete(); delete FURL[id]; }
+  };
+  const downloads = {
+    async save({ filename, data }) {
+      const blob = data instanceof Blob ? data : new Blob([data]);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      return true;
+    }
+  };
+  // Resolve o link de cada foto já salva (o link é necessário para mostrar a imagem)
+  db.collection("products").onSnapshot((s) => {
+    s.docs.forEach((d) => ((d.data() || {}).fotos || []).forEach((f) => {
+      if (f && f.id && !FURL[f.id] && !pend[f.id]) {
+        pend[f.id] = 1;
+        fotoRef(f.id).getDownloadURL().then((u) => { FURL[f.id] = u; again(); }).catch(() => {});
+      }
+    }));
+  }, () => {});
+
+  const shims = { db: () => db, assets: () => assets, downloads: () => downloads, user: () => null };
+  window.claude = { use: async (name) => { await ready; return shims[name] ? shims[name]() : null; } };
+})();
 </script>
 <script>
 (() => {
