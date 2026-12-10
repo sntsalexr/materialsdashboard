@@ -397,7 +397,7 @@ ${V.length ? `<div class="acts"><button class="btn sm" data-a="csvv">${ic("file"
     return `<div class="ph"><div><h1>Exportar estoque</h1><p class="sub">${est.length} produtos em estoque para mandar aos compradores</p></div></div>
 ${banner()}
 
-<div class="exp" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="exp">
 <div class="gl"><span class="ei">${ic("file")}</span><h2 style="margin:4px 0 0">Catálogo em PDF</h2><p>Uma página bonita com foto, cor, unidades e preço de cada produto. Bom para mandar no WhatsApp.</p><button class="btn pri w" data-a="pdf" ${est.length ? "" : "disabled"}>${ic("dl")} Baixar PDF</button></div>
 
 </div>
