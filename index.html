@@ -748,8 +748,21 @@ async function imgData(id) {
   const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
   return { d: c.toDataURL("image/jpeg", 0.82), w: c.width, h: c.height };
 }
+// Junta no mesmo card os produtos com o mesmo nome e soma as unidades (só para o PDF)
+function agrupaPorNome(lista) {
+  const m = new Map();
+  for (const p of lista) {
+    const k = String(p.nome || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const g = m.get(k);
+    if (!g) { m.set(k, { ...p, qtd: p.qtd || 0 }); continue; }
+    g.qtd = (g.qtd || 0) + (p.qtd || 0);
+    if (!(g.fotos && g.fotos.length) && p.fotos && p.fotos.length) g.fotos = p.fotos;
+    if (!g.desc && p.desc) g.desc = p.desc;
+  }
+  return [...m.values()];
+}
 async function pdf(btn) {
-  const pr = true, fo = true, L = emEstoque(), old = btn.innerHTML;
+  const pr = true, fo = true, L = agrupaPorNome(emEstoque()), old = btn.innerHTML;
   btn.disabled = true; btn.textContent = "Montando PDF…";
   try {
     const J = await loadJsPDF(), doc = new J({ unit: "mm", format: "a4" });
