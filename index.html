@@ -518,7 +518,7 @@ ${assets && canW ? "" : `<p class="mut" style="margin:6px 0 0">Envio de fotos in
 <div class="gal pprev" id="pprev"></div>
 <label for="pn">Nome do produto</label><input id="pn" required maxlength="120" value="${esc(p.nome)}" placeholder="Ex.: Disjuntor bipolar 40A">
 <div class="row2"><div><label for="pq">Unidades</label><input id="pq" inputmode="numeric" required value="${esc(p.qtd)}"></div><div><label for="pv">Valor por unidade (R$)</label><input id="pv" inputmode="decimal" required value="${esc(String(p.valor ?? "").replace(".", ","))}" placeholder="Ex.: 25,00"></div></div>
-<div class="row2"><div><label for="pc">Cor</label><input id="pc" list="cores" maxlength="40" value="${esc(p.cor)}" placeholder="Ex.: Branco"></div><div><label for="pk">Categoria (escolha ou crie uma nova)</label><input id="pk" list="cats" maxlength="40" value="${esc(p.cat)}" placeholder="Ex.: Tomadas"><datalist id="cats">${["Cabos e fios", "Disjuntores", "Tomadas e interruptores", "Lâmpadas", "Luminárias", "Conduítes", "Ferramentas", ...cats].filter((x, i, a) => a.indexOf(x) === i).map((c) => `<option>${esc(c)}</option>`).join("")}</datalist></div></div>
+<div class="row2"><div><label for="pk">Categoria (escolha ou crie uma nova)</label><input id="pk" list="cats" maxlength="40" value="${esc(p.cat)}" placeholder="Ex.: Tomadas"><datalist id="cats">${["Cabos e fios", "Disjuntores", "Tomadas e interruptores", "Lâmpadas", "Luminárias", "Conduítes", "Ferramentas", ...cats].filter((x, i, a) => a.indexOf(x) === i).map((c) => `<option>${esc(c)}</option>`).join("")}</datalist></div></div>
 <div class="row2"><div><label for="pcd">Condição</label><select id="pcd"><option value="" ${p.cond ? "" : "selected"}>Não informar</option><option ${p.cond === "Novo" ? "selected" : ""}>Novo</option><option ${p.cond === "Usado em bom estado" ? "selected" : ""}>Usado em bom estado</option><option ${p.cond === "Retirado de obra" ? "selected" : ""}>Retirado de obra</option></select></div><div><label for="pm">Marca</label><input id="pm" maxlength="60" value="${esc(p.marca || "")}" placeholder="Ex.: Steck"></div></div>
 <label for="pd">Descrição</label><textarea id="pd" maxlength="1500" placeholder="Marca, medida, estado, se está na caixa…">${esc(p.desc)}</textarea>
 <div class="ck"><input type="checkbox" id="pf" ${p.temFoto ? "checked" : ""}><label for="pf">Já tem foto tirada</label></div>
@@ -552,7 +552,7 @@ ${assets && canW ? "" : `<p class="mut" style="margin:6px 0 0">Envio de fotos in
   });
   $("fp").addEventListener("submit", async (e) => {
     e.preventDefault(); if (S.busy) return;
-    const d = { nome: $("pn").value.trim(), qtd: int($("pq").value), valor: Math.round(num($("pv").value) * 100) / 100, cor: $("pc").value.trim(), cat: $("pk").value.trim(), desc: $("pd").value.trim(), temFoto: $("pf").checked, cond: $("pcd").value, marca: $("pm").value.trim(), comb: $("pcomb").checked, atual: Date.now() };
+    const d = { nome: $("pn").value.trim(), qtd: int($("pq").value), valor: Math.round(num($("pv").value) * 100) / 100, cor: "", cat: $("pk").value.trim(), desc: $("pd").value.trim(), temFoto: $("pf").checked, cond: $("pcd").value, marca: $("pm").value.trim(), comb: $("pcomb").checked, atual: Date.now() };
     if (!d.nome) return toast("Digite o nome do produto", 1);
     if (stg.length && !assets) return toast("Envio de fotos indisponível nesta tela", 1);
     S.busy = true;
