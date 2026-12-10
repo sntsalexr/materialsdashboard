@@ -164,7 +164,7 @@ select option{background:#23272d;color:#fff}
 .tot{font-size:2.2rem;font-weight:700;letter-spacing:-.045em;line-height:1.15;margin:4px 0 0;font-variant-numeric:tabular-nums}
 .qrw{display:flex;justify-content:space-between;gap:12px;padding:9px 0;position:relative}
 .qrw+.qrw{border-top:2px solid var(--line)}
-.exp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.exp{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
 .exp .gl{display:flex;flex-direction:column;gap:8px}
 .exp .gl p{margin:0;color:var(--soft);flex:1}
 .ei{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--blue-bright)}
@@ -399,7 +399,6 @@ ${banner()}
 
 <div class="exp" style="grid-template-columns:repeat(2,minmax(0,1fr))">
 <div class="gl"><span class="ei">${ic("file")}</span><h2 style="margin:4px 0 0">Catálogo em PDF</h2><p>Uma página bonita com foto, cor, unidades e preço de cada produto. Bom para mandar no WhatsApp.</p><button class="btn pri w" data-a="pdf" ${est.length ? "" : "disabled"}>${ic("dl")} Baixar PDF</button></div>
-<div class="gl"><h2 style="margin:4px 0 0">Etiquetas de preço</h2><p>Folha A4 com etiquetas de 3 colunas para colar nas prateleiras: nome e preço de cada produto em estoque.</p><button class="btn w" data-a="etiq" ${est.length ? "" : "disabled"}>${ic("dl")} Baixar etiquetas</button></div>
 
 </div>
 `;
@@ -795,31 +794,6 @@ async function pdf(btn) {
   btn.disabled = false; btn.innerHTML = old;
 }
 
-async function etiquetas(btn) {
-  const L = emEstoque(), old = btn.innerHTML;
-  if (!L.length) return toast("Nenhum produto em estoque", 1);
-  btn.disabled = true; btn.textContent = "Montando etiquetas…";
-  try {
-    const J = await loadJsPDF(), doc = new J({ unit: "mm", format: "a4" });
-    const W = 210, H = 297, cols = 3, rows = 8, LW = 63, LH = 34, x0 = (W - cols * LW) / 2, y0 = 13;
-    let k = 0;
-    for (const p of L) {
-      const c = k % cols, r = Math.floor(k / cols) % rows;
-      if (k > 0 && k % (cols * rows) === 0) doc.addPage();
-      const x = x0 + c * LW, y = y0 + r * LH;
-      doc.setDrawColor(190); doc.roundedRect(x + 1, y + 1, LW - 2, LH - 2, 2, 2, "S");
-      doc.setTextColor(20); doc.setFont("helvetica", "bold"); doc.setFontSize(10);
-      doc.text(doc.splitTextToSize(tcase(p.nome), LW - 8)[0], x + LW / 2, y + 10, { align: "center" });
-      doc.setFontSize(18); doc.setTextColor(47, 116, 232);
-      doc.text(p.comb ? "A combinar" : brl(p.valor), x + LW / 2, y + 25, { align: "center" });
-      k++;
-    }
-    const ok = await salvar(`Etiquetas de Preço (${dLong(today())}).pdf`, doc.output("blob"));
-    if (ok) toast("Etiquetas baixadas");
-  } catch (e) { toast("Não deu para montar as etiquetas. Verifique a internet e tente de novo.", 1); }
-  btn.disabled = false; btn.innerHTML = old;
-}
-
 /* ---------- eventos ---------- */
 document.addEventListener("click", (e) => {
   const g = e.target.closest("[data-go]"); if (g) return go(g.dataset.go);
@@ -845,7 +819,6 @@ document.addEventListener("click", (e) => {
   else if (k === "pdf") pdf(a);
   else if (k === "reserva") reservaForm(prod(openP));
   else if (k === "recibo") reciboPdf(a.dataset.id, a);
-  else if (k === "etiq") etiquetas(a);
 });
 document.addEventListener("input", (e) => {
   const t = e.target;
