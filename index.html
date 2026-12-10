@@ -512,7 +512,7 @@ function formP(p) {
     $("pfl").textContent = pTxt(stg.length);
   };
   sheet(n ? "Cadastrar produto" : "Editar produto", `<form id="fp" autocomplete="off">
-<label class="drop pdrop" for="pfile"><b>Fotos do produto</b><span class="mut" id="pfl">${pTxt(0)}</span></label>
+<label class="drop pdrop" for="pfile"><span class="pdi">${ic("cam")}</span><b>Fotos do produto</b><span class="mut" id="pfl">${pTxt(0)}</span></label>
 <input type="file" id="pfile" accept="image/*" multiple ${assets && canW ? "" : "disabled"} style="display:none">
 ${assets && canW ? "" : `<p class="mut" style="margin:6px 0 0">Envio de fotos indisponível nesta tela.</p>`}
 <div class="gal pprev" id="pprev"></div>
@@ -524,6 +524,7 @@ ${assets && canW ? "" : `<p class="mut" style="margin:6px 0 0">Envio de fotos in
 <div class="ck"><input type="checkbox" id="pf" ${p.temFoto ? "checked" : ""}><label for="pf">Já tem foto tirada</label></div>
 <div class="ck"><input type="checkbox" id="pcomb" ${p.comb ? "checked" : ""}><label for="pcomb">Preço a combinar (não mostra o valor)</label></div>
 <button class="btn pri w" type="submit">${n ? "Cadastrar" : "Salvar"}</button></form>`);
+  document.querySelector('.md > header [data-a="close"]')?.remove();
   $("pprev").addEventListener("click", (e) => {
     const b = e.target.closest("[data-rm]"); if (!b) return;
     const i = +b.dataset.rm; URL.revokeObjectURL(stg[i].u); stg.splice(i, 1); renderPrev();
