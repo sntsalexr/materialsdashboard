@@ -396,7 +396,7 @@ ${V.length ? `<div class="acts"><button class="btn sm" data-a="csvv">${ic("file"
     const est = P.filter((p) => p.qtd > 0);
     return `<div class="ph"><div><h1>Exportar estoque</h1><p class="sub">${est.length} produtos em estoque para mandar aos compradores</p></div></div>
 ${banner()}
-<div class="gl"><div class="ck" style="margin-bottom:0"><input type="checkbox" id="xf" checked><label for="xf">Colocar as fotos no catálogo PDF</label></div></div>
+<div class="gl"><div class="ck" style="margin-top:0"><input type="checkbox" id="xp" checked><label for="xp">Mostrar preços</label></div><div class="ck" style="margin-bottom:0"><input type="checkbox" id="xf" checked><label for="xf">Colocar as fotos no catálogo PDF</label></div></div>
 <div class="exp" style="grid-template-columns:repeat(2,minmax(0,1fr))">
 <div class="gl"><span class="ei">${ic("file")}</span><h2 style="margin:4px 0 0">Catálogo em PDF</h2><p>Uma página bonita com foto, cor, unidades e preço de cada produto. Bom para mandar no WhatsApp.</p><button class="btn pri w" data-a="pdf" ${est.length ? "" : "disabled"}>${ic("dl")} Baixar PDF</button></div>
 
@@ -413,8 +413,8 @@ const HT = {
 };
 const FIL = { todos: () => true, estoque: (p) => p.qtd > 0, esgot: (p) => !(p.qtd > 0), semfoto: (p) => !temFoto(p) };
 const filtP = () => { const q = S.q.toLowerCase().trim(); return P.filter(FIL[S.f] || FIL.todos).filter((p) => !q || [p.nome, p.cor, p.desc, p.cat].join(" ").toLowerCase().includes(q)).sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt-BR")); };
-const priceTxt = (p) => brl(p.valor);
-const prodZap = (p) => `*${p.nome}*${p.cond ? "\n" + p.cond : ""}\n${p.qtd} un. · ${brl(p.valor) + " cada"}${p.cor ? "\nCor: " + p.cor : ""}${p.desc ? "\n" + p.desc : ""}\n\nQuer este item? Responde aqui com a quantidade que você precisa.`;
+const priceTxt = (p) => p.comb ? "A combinar" : brl(p.valor);
+const prodZap = (p) => `*${p.nome}*${p.cond ? "\n" + p.cond : ""}\n${p.qtd} un. · ${p.comb ? "valor a combinar" : brl(p.valor) + " cada"}${p.cor ? "\nCor: " + p.cor : ""}${p.desc ? "\n" + p.desc : ""}\n\nQuer este item? Responde aqui com a quantidade que você precisa.`;
 function reservaForm(p) {
   if (!p) return;
   if (p.reserva) { db.doc("products/" + p.id).update({ reserva: "" }).then(() => { toast("Reserva liberada"); refreshSheet(); }).catch((err) => toast(errMsg(err), 1)); return; }
@@ -523,6 +523,8 @@ ${assets && canW ? "" : `<p class="mut" style="margin:6px 0 0">Envio de fotos in
 <div class="row2"><div><label for="pk">Categoria (escolha ou crie uma nova)</label><input id="pk" list="cats" maxlength="40" value="${esc(p.cat)}" placeholder="Ex.: Tomadas"><datalist id="cats">${["Cabos e fios", "Disjuntores", "Tomadas e interruptores", "Lâmpadas", "Luminárias", "Conduítes", "Ferramentas", ...cats].filter((x, i, a) => a.indexOf(x) === i).map((c) => `<option>${esc(c)}</option>`).join("")}</datalist></div></div>
 <div class="row2"><div><label for="pcd">Condição</label><select id="pcd"><option value="" ${p.cond ? "" : "selected"}>Não informar</option><option ${p.cond === "Novo" ? "selected" : ""}>Novo</option><option ${p.cond === "Usado em bom estado" ? "selected" : ""}>Usado em bom estado</option><option ${p.cond === "Retirado de obra" ? "selected" : ""}>Retirado de obra</option></select></div><div><label for="pm">Marca</label><input id="pm" maxlength="60" value="${esc(p.marca || "")}" placeholder="Ex.: Steck"></div></div>
 <label for="pd">Descrição</label><textarea id="pd" maxlength="1500" placeholder="Marca, medida, estado, se está na caixa…">${esc(p.desc)}</textarea>
+<div class="ck"><input type="checkbox" id="pf" ${p.temFoto ? "checked" : ""}><label for="pf">Já tem foto tirada</label></div>
+<div class="ck"><input type="checkbox" id="pcomb" ${p.comb ? "checked" : ""}><label for="pcomb">Preço a combinar (não mostra o valor)</label></div>
 <button class="btn pri w" type="submit">${n ? "Cadastrar" : "Salvar"}</button></form>`);
   document.querySelector('.md > header [data-a="close"]')?.remove();
   $("pprev").addEventListener("click", (e) => {
@@ -552,9 +554,8 @@ ${assets && canW ? "" : `<p class="mut" style="margin:6px 0 0">Envio de fotos in
   });
   $("fp").addEventListener("submit", async (e) => {
     e.preventDefault(); if (S.busy) return;
-    const d = { nome: $("pn").value.trim(), qtd: int($("pq").value), valor: Math.round(num($("pv").value) * 100) / 100, cor: "", cat: $("pk").value.trim(), desc: $("pd").value.trim(), temFoto: false, cond: $("pcd").value, marca: $("pm").value.trim(), atual: Date.now() };
+    const d = { nome: $("pn").value.trim(), qtd: int($("pq").value), valor: Math.round(num($("pv").value) * 100) / 100, cor: "", cat: $("pk").value.trim(), desc: $("pd").value.trim(), temFoto: $("pf").checked, cond: $("pcd").value, marca: $("pm").value.trim(), comb: $("pcomb").checked, atual: Date.now() };
     if (!d.nome) return toast("Digite o nome do produto", 1);
-    if (n && !stg.length) return toast("Adicione pelo menos uma foto do produto", 1);
     if (stg.length && !assets) return toast("Envio de fotos indisponível nesta tela", 1);
     S.busy = true;
     try {
@@ -707,8 +708,8 @@ async function salvar(filename, data) {
 const csvCell = (s) => { s = String(s ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
 const dec = (n) => (Number(n) || 0).toFixed(2).replace(".", ",");
 function csvEstoque() {
-  const pr = true, L = emEstoque();
-  const rows = [["Produto", "Categoria", "Cor", "Unidades", ...(pr ? ["Valor unitário (R$)"] : []), "Descrição", "Tem foto", "Condição", "Reservado"], ...L.map((p) => [p.nome, p.cat, p.cor, p.qtd, ...(pr ? [dec(p.valor)] : []), p.desc, temFoto(p) ? "Sim" : "Não", p.cond || "", p.reserva || ""])];
+  const pr = $("xp").checked, L = emEstoque();
+  const rows = [["Produto", "Categoria", "Cor", "Unidades", ...(pr ? ["Valor unitário (R$)"] : []), "Descrição", "Tem foto", "Condição", "Reservado"], ...L.map((p) => [p.nome, p.cat, p.cor, p.qtd, ...(pr ? [p.comb ? "a combinar" : dec(p.valor)] : []), p.desc, temFoto(p) ? "Sim" : "Não", p.cond || "", p.reserva || ""])];
   salvar(`estoque-materiais-${today()}.csv`, "﻿" + rows.map((r) => r.map(csvCell).join(";")).join("\r\n"));
 }
 function csvVendas() {
@@ -749,7 +750,7 @@ async function imgData(id) {
   return { d: c.toDataURL("image/jpeg", 0.82), w: c.width, h: c.height };
 }
 async function pdf(btn) {
-  const pr = true, fo = $("xf").checked, L = emEstoque(), old = btn.innerHTML;
+  const pr = $("xp").checked, fo = $("xf").checked, L = emEstoque(), old = btn.innerHTML;
   btn.disabled = true; btn.textContent = "Montando PDF…";
   try {
     const J = await loadJsPDF(), doc = new J({ unit: "mm", format: "a4" });
@@ -775,7 +776,7 @@ async function pdf(btn) {
       const tx = px + (fo ? PH + 4 : 0), tw = x0 + CW - 3 - tx;
       doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(20);
       doc.text(doc.splitTextToSize(tcase(p.nome), tw - (pr ? 20 : 0))[0], tx, py + 4.5);
-      if (pr) { doc.setTextColor(47, 116, 232); doc.setFontSize(10); doc.text(brl(p.valor), x0 + CW - 3, py + 4.5, { align: "right" }); }
+      if (pr) { doc.setTextColor(47, 116, 232); doc.setFontSize(10); doc.text(p.comb ? "A combinar" : brl(p.valor), x0 + CW - 3, py + 4.5, { align: "right" }); }
       doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90);
       const det = [p.qtd + (p.qtd === 1 ? " unidade" : " unidades"), p.cor, p.cond, p.cat].filter(Boolean);
       det.forEach((t, k) => doc.text(t, tx, py + 9.5 + k * 3.8));
