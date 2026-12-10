@@ -338,9 +338,10 @@ const VW = {
     const totAll = V.reduce((s, v) => s + (v.total || 0), 0), semFoto = P.filter((p) => !temFoto(p)).length;
     const per = S.per === "mes" ? "mes" : "7", wd = per === "7" ? [...Array(7)].map((_, i) => addD(t, i - 6)) : [...Array(new Date(+t.slice(0, 4), +t.slice(5, 7), 0).getDate())].map((_, i) => t.slice(0, 8) + p2(i + 1)), gd = (x) => V.filter((v) => v.data === x).reduce((s, v) => s + (v.total || 0), 0);
     const wv = wd.map(gd), wtot = wv.reduce((s, v) => s + v, 0);
-    const passo = Math.max(5, Math.ceil(Math.max(...wv, 0) / 4 / 5) * 5), topo = passo * 4, DS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-    const ticks = [0, 1, 2, 3, 4].map((i) => `<span style="bottom:${i * 25}%">R$ ${(passo * i).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}</span>`).join("");
-    const bars = wd.map((x, i) => `<button type="button" class="d-bar ${x === t ? "now" : ""}" data-a="dia" data-d="${x}" aria-label="${DS[pd(x).getDay()]}: ${brl(wv[i])}"><div class="d-bt" style="--h:${wv[i] > 0 ? Math.max((wv[i] / topo) * 100, 2) : 0}%">${wv[i] > 0 && per === "7" ? `<u>${brl(wv[i])}</u>` : ""}<i></i></div><span>${per === "7" ? DS[pd(x).getDay()] : +x.slice(8)}</span></button>`).join("");
+    const nice = (m) => { if (m <= 0) return 100; const p = 10 ** Math.floor(Math.log10(m)), n = m / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
+    const topo = nice(Math.max(...wv, 0)), DS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+    const ticks = [0, 1, 2, 3, 4].map((i) => `<span style="bottom:${i * 25}%">R$ ${((topo * i) / 4).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}</span>`).join("");
+    const bars = wd.map((x, i) => `<button type="button" class="d-bar ${x === t ? "now" : ""}" data-a="dia" data-d="${x}" aria-label="${DS[pd(x).getDay()]}: ${brl(wv[i])}"><div class="d-bt" style="--h:${wv[i] > 0 ? Math.max((wv[i] / topo) * 100, 2) : 0}%">${wv[i] > 0 && per === "7" ? `<u>${brl(wv[i])}</u>` : ""}<i></i></div><span>${per === "7" ? DS[pd(x).getDay()] : (+x.slice(8) === 1 || +x.slice(8) % 5 === 0 ? +x.slice(8) : "")}</span></button>`).join("");
     const ult = [...V].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 6);
     const pouco = P.filter((p) => p.qtd > 0 && p.qtd <= 2).sort((a, b) => a.qtd - b.qtd).slice(0, 6);
     return `<div class="ph"><div><h1>Materials Dashboard</h1><p class="sub">Estoque e vendas de materiais elétricos</p></div>${statusPill()}</div>
