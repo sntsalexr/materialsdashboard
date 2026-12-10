@@ -754,7 +754,8 @@ async function pdf(btn) {
   try {
     const J = await loadJsPDF(), doc = new J({ unit: "mm", format: "a4" });
     const W = 210, H = 297, m = 12, G = 6, CW = (W - m * 2 - G) / 2, CH = 40, PH = 24, HEAD = 27, FOOT = H - 12;
-    const perRow = 2, rowsPage = Math.floor((FOOT - 4 - HEAD + 3) / CH), gridH = rowsPage * CH - 3, top = HEAD + (FOOT - 4 - HEAD - gridH) / 2;
+    const perRow = 2, rowsPage = Math.floor((FOOT - 4 - HEAD + 3) / CH), gridH = rowsPage * CH - 3, top = HEAD + (FOOT - 4 - HEAD - gridH) / 2, topNext = 12 + (FOOT - 4 - 12 - gridH) / 2;
+    let pg = 0;
     const head = () => {
       doc.setFillColor(47, 116, 232); doc.rect(0, 0, W, HEAD, "F"); doc.setTextColor(255);
       doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.text(tcase("Catálogo materiais elétricos"), m, 12.3);
@@ -764,7 +765,7 @@ async function pdf(btn) {
     let col = 0, row = 0, n = 0;
     for (const p of L) {
       n++; btn.textContent = `Montando PDF… ${n}/${L.length}`;
-      const x0 = m + col * (CW + G), y0 = top + row * CH;
+      const x0 = m + col * (CW + G), y0 = (pg === 0 ? top : topNext) + row * CH;
       doc.setDrawColor(225); doc.roundedRect(x0, y0, CW, CH - 3, 3, 3, "S");
       const px = x0 + 3, py = y0 + 3;
       if (fo) {
@@ -783,7 +784,7 @@ async function pdf(btn) {
       if (col + 1 < perRow) col++;
       else {
         col = 0; row++;
-        if (row === rowsPage && n < L.length) { doc.addPage(); row = 0; }
+        if (row === rowsPage && n < L.length) { doc.addPage(); pg++; row = 0; }
       }
     }
     const total = doc.internal.getNumberOfPages();
